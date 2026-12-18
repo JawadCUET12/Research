@@ -32,3 +32,11 @@ nav button:hover { background: #334155; }
 .dot { width: 13px; height: 13px; padding: 0 !important; border-radius: 50% !important; }
 .dot.on { background: #3b82f6 !important; }
 footer { margin-top: 10px; color: #64748b; font-size: 13px; }
+
+.terms { margin-top: 16px; background: #111827; border-radius: 12px; padding: 12px 18px; border-left: 4px solid #10b981; }
+.terms summary { cursor: pointer; font-weight: 700; font-size: 17px; }
+.terms dl { margin: 10px 0 0; display: grid; grid-template-columns: minmax(160px, 230px) 1fr; gap: 8px 16px; }
+.terms dt { color: #fde68a; font-weight: 600; }
+.terms dd { margin: 0; color: #cbd5e1; }
+.terms .more { color: #94a3b8; font-size: 14px; margin: 12px 0 0; }
+.terms a { color: #93c5fd; }

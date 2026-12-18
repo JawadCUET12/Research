@@ -23,9 +23,20 @@
       <div class="caption"><div class="stepno"></div><h2></h2><p class="text"></p></div>
       <nav><button data-a="prev">◀ Prev</button><button data-a="play">▶ Play</button>
         <button data-a="next">Next ▶</button><div class="dots"></div></nav>
+      <details class="terms" open><summary>Key terms for this paper</summary><dl></dl>
+        <p class="more">Full list with shared terms: <a href="../TECHNICAL-TERMS.md">TECHNICAL-TERMS.md</a></p></details>
       <footer>Keys: ← → step, space play/pause. Each step adds to the picture; glowing parts are what the step is about.</footer>`;
     root.querySelector("h1").textContent = cfg.title;
     root.querySelector(".sub").textContent = cfg.subtitle || "";
+    const dl = root.querySelector(".terms dl");
+    const md = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
+    const termKeys = cfg.terms || [];
+    termKeys.forEach(k => ((window.TERMS || {})[k] || []).forEach(([t, d]) => {
+      const dt = document.createElement("dt"); dt.textContent = t;
+      const dd = document.createElement("dd"); dd.innerHTML = md(d);
+      dl.append(dt, dd);
+    }));
+    if (!termKeys.length || !dl.children.length) root.querySelector(".terms").remove();
     const svg = root.querySelector("svg");
     const defs = el("defs", {}, svg);
     const mk = el("marker", { id: "arr", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
