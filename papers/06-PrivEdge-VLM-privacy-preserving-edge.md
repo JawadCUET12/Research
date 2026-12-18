@@ -22,6 +22,14 @@
 ## Main drawback to raise yourself
 **The formal privacy guarantee is weak.** Differential privacy is reported as ε ≈ 32 at δ = 1e-5. Values above roughly 8–10 give little formal protection, so the paper relies on empirical attack tests (membership inference, embedding inversion) to show low leakage. Also, privacy depends on the detector: a face the YOLO privacy detector misses (small, blurred, at night) is never masked, and residual PII is 5.8%, not zero. Secure aggregation is simulated, not run with real cryptography.
 
+## Related papers
+- **Builds on [03] MAVREN** ([guide](03-MAVREN-VLM-on-UAV-scheduling.md)): the on-board vs edge vs cloud resource trade-off, now with privacy leakage as a cost.
+- **Shares with [04] VMBES** ([guide](04-VMBES-multi-UAV-semantic-belief.md)): send semantic summaries, not raw images.
+- **Detector-first pattern** from [01] DDM ([guide](01-DDM-deer-detection-movement.md)): YOLO detectors gate the expensive VLM.
+- **→ [08] AgentGuard** ([guide](08-AgentGuard-zero-trust-LLM-agents.md)): trust boundaries, risk scores, guardrails and "higher risk never gets weaker protection" reappear as AgentGuard's labels, taint and monotone floor.
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem and threat model

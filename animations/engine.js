@@ -176,6 +176,7 @@
         sdl.append(dt, dd);
       });
       root.querySelector(".stepterms").style.display = sdl.children.length ? "" : "none";
+      root.querySelector(".row .caption").style.gridColumn = sdl.children.length ? "" : "1 / -1";
       dots.querySelectorAll(".dot").forEach((d, k) => d.classList.toggle("on", k === i));
     }
     function play() {

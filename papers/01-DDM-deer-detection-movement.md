@@ -23,6 +23,12 @@
 ## Main drawback to raise yourself
 **It is too slow and too daylight-dependent to be a real-time safety system yet.** The pose model takes about 0.3 s per frame at 720p and 1.2 s at 1080p (about 97% of the pipeline time), so the full system runs at roughly 1–3 fps. A car at 100 km/h travels 9–28 m between frames. On top of that, the system uses an RGB camera, while most deer crashes happen at dusk, dawn and night. A deployable version needs a thermal camera and a lighter pose model (or tracking across frames instead of pose on every frame).
 
+## Related papers
+- **Builds on [09] the 2021 chapter** ([guide](09-DVC-chapter-2021-deer-vehicle-collisions.md)): same YOLOv5 detector and motivation; DDM adds the DeepLabCut movement model and a larger, harder dataset (why mAP drops from 99.3% to 98.5%).
+- **Same pattern later in [06] PrivEdge-VLM** ([guide](06-PrivEdge-VLM-privacy-preserving-edge.md)) and **[08] AgentGuard** ([guide](08-AgentGuard-zero-trust-LLM-agents.md)): a cheap detector runs first, the expensive model only when needed.
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem and motivation

@@ -24,6 +24,11 @@
 ## Main drawback to raise yourself
 **Detection alone doesn't say whether the deer is a danger, and the data is small and daytime-heavy.** A deer grazing 30 m from the road and one stepping onto the lane trigger the same alert, which leads to false alarms and drivers learning to ignore the sign (the problem the chapter set out to solve). That motivated the movement model in DDM. The 99.3% mAP is on a small, same-source test split, so it is likely optimistic for new locations, night, rain or snow.
 
+## Related papers
+- **→ MS thesis → [01] DDM** ([guide](01-DDM-deer-detection-movement.md)): DDM keeps this detector and adds a DeepLabCut movement model, so warnings can depend on where the deer is heading.
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem and motivation (numbers worth remembering)

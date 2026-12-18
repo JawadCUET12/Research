@@ -20,6 +20,14 @@
 ## Main drawback to raise yourself
 **The math assumes each observation is independent, which drones looking at the same scene violate.** Log-odds fusion simply adds evidence. If two drones see the same smoke from similar angles, their reports are correlated, and adding them makes the map overconfident (double counting). The VLM's calibration is learned offline and may not hold in a new disaster type. The evaluation is mostly replay simulation plus small field tests, not a real disaster.
 
+## Related papers
+- **Extends [03] MAVREN** ([guide](03-MAVREN-VLM-on-UAV-scheduling.md)) from one drone running a VLM to a team sharing what it understands.
+- **→ [05] OASIS** ([guide](05-OASIS-occlusion-aware-damage-assessment.md)): same "belief + plan for information gain" loop, but continuous damage (EKF instead of log-odds) and occlusion-aware.
+- **→ [07] RAI-CoS** ([guide](07-RAI-CoS-reliability-AoI-collaborative-tracking.md)): same value-of-information messaging under a bandwidth budget, but sources can be biased and messages late or duplicated. VMBES's log-odds addition assumes independent, honest reports; RAI-CoS fixes that with provenance and covariance intersection.
+- **Shares with [06] PrivEdge:** "send meaning, not pixels".
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem

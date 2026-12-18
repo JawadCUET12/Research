@@ -22,6 +22,15 @@
 ## Main drawback to raise yourself
 **The reported numbers are hard to reproduce and partly inconsistent.** The paper states block size and bit budget differently in different places (32/64 vs 64/2048), and some latency and FPS figures look too good for a 13B model on a Jetson. The scheduler uses a weighted sum with fixed weights (0.33/0.33/0.34), so the "best" trade-off depends on hand-chosen weights, and branch-and-bound is exponential in the worst case. Be ready to say what you'd fix: one consistent configuration table, open code, and a sensitivity analysis on the weights.
 
+## Related papers
+- **Foundation of Track B.** Every later drone paper assumes a VLM can run on board, which MAVREN made possible.
+- **→ [04] VMBES** ([guide](04-VMBES-multi-UAV-semantic-belief.md)): many MAVREN-style drones sharing a belief map; same Jetson, VILA and HSEI baseline.
+- **→ [06] PrivEdge-VLM** ([guide](06-PrivEdge-VLM-privacy-preserving-edge.md)): MAVREN's edge-vs-cloud resource trade-off, now with privacy leakage as a cost.
+- **Budget idea carries on:** MAVREN's weighted energy/latency cost becomes VMBES's bandwidth price and RAI-CoS's Lyapunov queue.
+- **Built on [02] MMTF-DES** ([guide](02-MMTF-DES-multimodal-desire.md)) conceptually: image-text fusion.
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem

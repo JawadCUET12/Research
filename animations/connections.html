@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="terms.js"></script><script src="engine.js"></script><script>
+Explainer.run({
+  terms: [],
+  title: "How the papers connect",
+  subtitle: "Three tracks: road-safety vision, VLMs on drones, and trust/security. Each later paper is the previous system plus one new problem.",
+  nodes: [
+    {id:"ch", x:20, y:40, w:150, h:60, label:"[09] Chapter 2021", sub:"detect deer", color:"gray"},
+    {id:"th", x:200, y:40, w:130, h:60, label:"MS thesis", sub:"+ pose", color:"gray"},
+    {id:"ddm", x:360, y:40, w:150, h:60, label:"[01] DDM 2023", sub:"detect + direction", color:"gray"},
+    {id:"mm", x:20, y:250, w:150, h:60, label:"[02] MMTF-DES", sub:"image+text transformers", color:"pink"},
+    {id:"mav", x:220, y:250, w:150, h:60, label:"[03] MAVREN", sub:"one drone runs a VLM", color:"blue"},
+    {id:"vm", x:440, y:170, w:150, h:60, label:"[04] VMBES", sub:"team belief map", color:"blue"},
+    {id:"oa", x:660, y:130, w:150, h:60, label:"[05] OASIS", sub:"where to look", color:"blue"},
+    {id:"pe", x:440, y:350, w:150, h:60, label:"[06] PrivEdge-VLM", sub:"what may leave", color:"orange"},
+    {id:"ra", x:660, y:260, w:150, h:60, label:"[07] RAI-CoS", sub:"whom to trust, what to send", color:"orange"},
+    {id:"ag", x:820, y:430, w:160, h:60, label:"[08] AgentGuard", sub:"secure LLM agents", color:"red"}
+  ],
+  edges: [
+    {id:"a1", from:"ch", to:"th", label:"+ DeepLabCut"}, {id:"a2", from:"th", to:"ddm", label:"published"},
+    {id:"b0", from:"mm", to:"mav", label:"VLM idea", dash:true},
+    {id:"b1", from:"mav", to:"vm", label:"+ teamwork"}, {id:"b2", from:"vm", to:"oa", label:"+ occlusion, EKF"},
+    {id:"b3", from:"mav", to:"pe", label:"+ privacy"}, {id:"b4", from:"vm", to:"ra", label:"+ unreliable, late data"},
+    {id:"c1", from:"pe", to:"ag", label:"trust boundaries, guardrails"}, {id:"c2", from:"ra", to:"ag", label:"provenance, Bayesian trust", curve:-0.15},
+    {id:"x1", from:"ddm", to:"pe", dash:true, curve:0.42}
+  ],
+  texts: [
+    {id:"tA", x:530, y:75, text:"Track A: road-safety vision", cls:"big", color:"gray"},
+    {id:"tB", x:220, y:340, text:"Track B: VLMs on drones", cls:"big", color:"blue"},
+    {id:"tC", x:600, y:530, text:"Track C: trust and security", cls:"big", color:"red"},
+    {id:"s1", x:20, y:450, text:"Shared in Track B: Jetson Orin NX, VILA, ArduPilot SITL + field tests", cls:"small"},
+    {id:"s2", x:20, y:470, text:"Send meaning, not pixels · keep a belief · act where information is highest · price the budget", cls:"small"}
+  ],
+  steps: [
+    {title:"Nine papers, three tracks", text:"Road-safety vision (2021–23), VLMs on drones (2025–26), and trust and security (2026–27). MMTF-DES is a side project on image-text transformers.", show:["ch","th","ddm","mm","mav","vm","oa","pe","ra","ag"]},
+    {title:"Track A: detect, then predict movement", text:"The <b>chapter</b> built the YOLOv5 deer detector (99.3% mAP@0.5). The <b>thesis</b> and <b>DDM</b> added DeepLabCut pose to tell where the deer is heading, so warnings fire only when it matters. Same detector and dataset idea, plus a movement model.", show:["a1","a2","tA"], hl:["ch","th","ddm","tA"], flow:["a1","a2"]},
+    {title:"From image-text models to drones", text:"<b>MMTF-DES</b> fuses image and text with ViLT/VAuLT, the same principle behind the VLMs used on drones. <b>MAVREN</b> is the foundation of Track B: it makes a 7–13B VLM fit on a Jetson with quantization, LUT math and scheduling.", show:["b0","tB"], hl:["mm","mav","tB"], flow:[["b0","pink"]]},
+    {title:"MAVREN → VMBES → OASIS", text:"<b>VMBES</b> takes many MAVREN-style drones and gives them a shared belief map, sending only informative cells under a bandwidth price. <b>OASIS</b> keeps the belief + information-gain planning loop but makes it continuous (EKF) and aware of what is actually visible (occlusion).", show:["b1","b2","s1"], hl:["mav","vm","oa","s1"], flow:["b1","b2"]},
+    {title:"Branching into privacy and reliability", text:"<b>PrivEdge-VLM</b> asks what the drone may send (semantic tokens instead of faces). <b>RAI-CoS</b> drops VMBES's assumption that every report is honest and on time: Beta reliability, late-report replay, covariance intersection, Lyapunov byte budget.", show:["b3","b4","s2"], hl:["pe","ra","vm","mav","s2"], flow:[["b3","orange"],["b4","orange"]]},
+    {title:"Converging on AgentGuard", text:"<b>AgentGuard</b> reuses the trust ideas for LLM agents: <b>provenance</b> (from RAI-CoS's ancestry tracking), <b>conservative Bayesian scores</b> (Beta 5th percentile → taint floor), <b>trust boundaries and guardrails</b> (from PrivEdge), and a <b>budgeted placement</b> of inspection.", show:["c1","c2","tC"], hl:["pe","ra","ag","tC"], flow:[["c1","red"],["c2","red"]]},
+    {title:"A pattern that crosses tracks", text:"Cheap detector first, expensive model only when needed: YOLO before DeepLabCut in DDM, YOLO privacy detectors before the VLM in PrivEdge, fast classifier before the LLM judge in AgentGuard.", show:["x1"], hl:["ddm","pe","ag"], flow:[["x1","gray"]]},
+    {title:"The one-sentence story", text:"\"I make AI perception and reasoning work under real constraints: compute, bandwidth, privacy and adversaries. I spend scarce resources where they buy the most information or safety, and I model uncertainty honestly.\"", show:[], hl:[]}
+  ]
+});
+</script></body></html>

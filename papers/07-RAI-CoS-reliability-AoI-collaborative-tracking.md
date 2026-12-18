@@ -28,6 +28,13 @@ A recurrent MAPPO policy then flies the drones on these beliefs. Under the nomin
 ## Main drawback to raise yourself
 **Everything is validated in simulation, and the system is complex to tune.** Mobility comes from SUMO and network effects from replayed ns-3 traces; mobile crowd sources are simulated. There are many hand-set parameters (forgetting factor 0.995, gate thresholds 0.15/0.65, Lyapunov V = 8, 5th percentile, minimum ΔI), and the reliability model needs later independent confirmations to learn, so a target seen by only one source can't be checked. The MAPPO policy needs 10M training steps per seed, which makes retraining for a new city costly.
 
+## Related papers
+- **Extends [04] VMBES** ([guide](04-VMBES-multi-UAV-semantic-belief.md)): value-of-information messaging under a bandwidth budget, but drops VMBES's assumptions that reports are honest, independent and on time.
+- **Shares estimation tools with [05] OASIS** ([guide](05-OASIS-occlusion-aware-damage-assessment.md)): EKF-based belief and information gain.
+- **→ [08] AgentGuard** ([guide](08-AgentGuard-zero-trust-LLM-agents.md)): provenance/ancestry tracking and conservative Bayesian trust (Beta 5th percentile) reappear as AgentGuard's provenance label and taint floor.
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem

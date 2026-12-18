@@ -22,6 +22,13 @@
 ## Main drawback to raise yourself
 **The visibility model is only as good as the height map, and the EKF assumes one clear answer per building.** Ray casting uses a height field built from pre-event satellite data. After a disaster, rubble, collapsed buildings and trees change the geometry, so "visible" may be wrong. The EKF linearizes the VLM and models each building's damage as a single Gaussian, but a partly seen building can be genuinely ambiguous (either "minor" or "severe"); the authors list a particle filter as future work. Some macro-F1 values in the results table also look inconsistent with precision and recall.
 
+## Related papers
+- **Extends [04] VMBES** ([guide](04-VMBES-multi-UAV-semantic-belief.md)): VMBES asks which cells are uncertain; OASIS also asks which buildings can actually be seen from where. Binary log-odds become a Gaussian EKF; entropy drop becomes trace drop.
+- **Same platform as [03] MAVREN** ([guide](03-MAVREN-VLM-on-UAV-scheduling.md)): Jetson Orin NX, VILA, SITL replay + field tests.
+- **Related estimation tools in [07] RAI-CoS** ([guide](07-RAI-CoS-reliability-AoI-collaborative-tracking.md)): both use EKFs and information-driven decisions.
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem

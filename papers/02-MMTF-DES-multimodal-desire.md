@@ -22,6 +22,11 @@
 ## Main drawback to raise yourself
 **Two full transformers for one prediction is expensive, and the gain over the best single model is small on desire.** Running ViLT and VAuLT (with BERTweet inside) roughly doubles inference cost and memory, but desire macro-F1 improves only from 81.45 (VAuLT alone) to 83.11. The models are also trained separately for each task (three models in total, not one multi-task model) on one English dataset (MSED), so it's unclear how well it transfers to other platforms or languages.
 
+## Related papers
+- **Conceptual bridge to Track B:** ViLT/VAuLT fuse image and text the same way the VLMs in [03] MAVREN ([guide](03-MAVREN-VLM-on-UAV-scheduling.md)), [04] VMBES and [06] PrivEdge do. Use this paper to explain how VLMs work inside (patch embeddings, joint attention, fusion).
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem

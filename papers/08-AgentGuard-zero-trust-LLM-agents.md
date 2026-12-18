@@ -27,6 +27,13 @@
 ## Main drawback to raise yourself
 **Security still depends on the detectors, and the guarantees assume independent catches.** If an attacker crafts a payload that beats Prompt-Guard and Llama-Guard once, it likely beats them at every hop, so the "each inspection is an independent chance" assumption in the containment theorem breaks. Against the strongest adaptive attacker (L4) success rises from 6% to 19%. The taint floor only rises, so long benign workflows can accumulate false suspicion, and the system needs a full service mesh, so it does not protect agents that run inside one process.
 
+## Related papers
+- **Converges Track C:** from [06] PrivEdge-VLM ([guide](06-PrivEdge-VLM-privacy-preserving-edge.md)) it takes trust boundaries, risk scoring and guardrails; from [07] RAI-CoS ([guide](07-RAI-CoS-reliability-AoI-collaborative-tracking.md)) it takes provenance tracking and conservative Bayesian trust.
+- **Budgeted placement** follows the drone papers' habit of spending scarce resources where they buy the most (VMBES bandwidth price, RAI-CoS byte queue), now with a submodular guarantee.
+- **Detector cascade** (fast classifier, then LLM judge) echoes DDM's YOLO-then-pose design ([guide](01-DDM-deer-detection-movement.md)).
+
+Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animations/connections.html`](../animations/connections.html)
+
 ---
 
 ## 2. Problem and threat model
