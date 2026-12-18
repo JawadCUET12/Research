@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "DDM: Deer Detection and Movement",
+  subtitle: "ISADS 2023 + 2021 Springer chapter + MS thesis. Detect the deer (YOLOv5), then read its pose to infer where it is heading (DeepLabCut).",
+  nodes: [
+    {id:"cam", x:30, y:200, w:130, h:70, label:"Road camera", sub:"video frame", color:"gray"},
+    {id:"yolo", x:210, y:110, w:180, h:80, label:"Detection Model", sub:"YOLOv5 s/m/l\n~10 ms per frame", color:"blue"},
+    {id:"crop", x:210, y:290, w:180, h:70, label:"Deer found?", sub:"box + confidence", color:"blue"},
+    {id:"dlc", x:450, y:110, w:200, h:80, label:"Movement Model", sub:"DeepLabCut (ResNet-50)\nkeypoints", color:"purple"},
+    {id:"kp", x:450, y:290, w:200, h:70, label:"Keypoints", sub:"nose, ears, back, tail...", color:"purple"},
+    {id:"dir", x:710, y:110, w:200, h:80, label:"Direction", sub:"toward road / away", color:"orange"},
+    {id:"warn", x:710, y:290, w:200, h:70, label:"Driver warning", sub:"proposed module", color:"red"}
+  ],
+  edges: [
+    {id:"e1", from:"cam", to:"yolo"}, {id:"e2", from:"yolo", to:"crop"},
+    {id:"e3", from:"crop", to:"dlc", label:"only if deer"}, {id:"e4", from:"dlc", to:"kp"},
+    {id:"e5", from:"kp", to:"dir", label:"geometry"}, {id:"e6", from:"dir", to:"warn"}
+  ],
+  texts: [
+    {id:"t1", x:30, y:440, text:"Dataset: 1,063 images (camera traps, public video, Google, own Jackson County footage)", cls:"small"},
+    {id:"t2", x:30, y:460, text:"381 dark images, 228 multi-deer images; YOLO bounding-box labels", cls:"small"},
+    {id:"t3", x:450, y:420, text:"Pose model = ~97% of pipeline time", cls:"big", color:"red"},
+    {id:"t4", x:450, y:450, text:"≈0.31 s/frame at 720², 1.16 s at 1080p (≈3 fps)", cls:"math"}
+  ],
+  charts: [
+    {id:"c1", x:60, y:90, w:400, title:"Detection (Table 3): mAP@0.5 %", max:100, labelW:140, items:[["YOLOv5s",97.4,"blue"],["YOLOv5m",98.5,"green"],["YOLOv5l",97.19,"blue"],["Chapter 2021",99.3,"gray","99.3 (diff. data)"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Recall % (misses matter most)", max:100, labelW:140, items:[["YOLOv5s",95.4,"blue"],["YOLOv5m",97.8,"green"],["YOLOv5l",97.2,"blue"]]},
+    {id:"c3", x:60, y:330, w:400, title:"Inference ms / image", max:20, labelW:140, items:[["YOLOv5s",7,"green"],["YOLOv5m",12,"blue"],["YOLOv5l",17,"red"]]},
+    {id:"c4", x:540, y:330, w:400, title:"Model size MB", max:100, labelW:140, items:[["YOLOv5s",14.4,"green"],["YOLOv5m",42.5,"blue"],["YOLOv5l",93.7,"red"]]}
+  ],
+  steps: [
+    {title:"The problem", text:"Deer-vehicle collisions: <b>16,213 deer crashes in Illinois in 2019</b>. Signs lose effect, fences are costly, sensor-based Animal Detection Systems give false alarms. Idea: a camera + deep learning.", show:["cam"], hl:["cam"]},
+    {title:"Stage 1: detect (YOLOv5)", text:"A one-stage detector looks at the whole frame once and outputs boxes. It is fast (about 10 ms), which is why YOLO beat two-stage Faster R-CNN for this use. The 2021 chapter stopped here: <b>99.3% mAP@0.5 at 30 FPS</b>.", show:["yolo","e1","crop","e2","t1","t2"], hl:["yolo","crop"], flow:["e1","e2"]},
+    {title:"Stage 2: read the pose (DeepLabCut)", text:"Only when a deer is found do we run DeepLabCut, a pose-estimation network (ResNet-50 backbone) trained on a few hundred labeled frames. It outputs body keypoints with a <b>likelihood</b> (the paper calls it a p-value, but it is really DLC's confidence).", show:["dlc","e3","kp","e4"], hl:["dlc","kp"], flow:["e3","e4"]},
+    {title:"Stage 3: direction and warning", text:"Keypoint geometry (head vs tail, body axis) tells whether the deer faces or moves toward the road. A warning module (future work) would alert drivers only when it matters, cutting false alarms.", show:["dir","e5","warn","e6"], hl:["dir","warn"], flow:["e5","e6"]},
+    {title:"Where the time goes", text:"Running pose only on frames with deer is the speed trick. Still, the pose model is the bottleneck: <b>~97% of per-frame time</b>. At 720p that is about 3 fps, fine for an approach-zone alert, not full real-time video.", show:["t3","t4"], hl:["dlc","t3","t4"], flow:["e3"]},
+    {title:"Results: accuracy", reset:true, text:"Precision is 99.2% for all sizes; the difference is <b>recall</b>. Medium is best (98.5% mAP@0.5, 97.8% recall); large overfits on ~1k images. The chapter's 99.3% was on a smaller, easier set.", show:["c1","c2"]},
+    {title:"Results: cost", text:"For a roadside edge box, <b>YOLOv5s</b> is the practical pick: 7 ms and 14 MB for only 2.4 points less recall. Interview line: <b>bigger isn't better with small data</b>.", show:["c3","c4"], hl:["c3","c4"]}
+  ]
+});
+</script></body></html>

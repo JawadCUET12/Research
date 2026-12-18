@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "AgentGuard: Zero-Trust Communication Plane for LLM Agents",
+  subtitle: "arXiv 2612.17184, INFOCOM 2027. Label every message, mediate every channel, inspect where it cuts the most attack reach.",
+  nodes: [
+    {id:"x", x:20, y:230, w:110, h:60, label:"X: web doc", sub:"poisoned", color:"red", shape:"circle"},
+    {id:"m", x:170, y:60, w:120, h:60, label:"M: memory", sub:"vector store", color:"teal"},
+    {id:"a1", x:180, y:230, w:120, h:60, label:"A: triage", color:"blue"},
+    {id:"a2", x:380, y:230, w:120, h:60, label:"A: planner", color:"blue"},
+    {id:"a3", x:380, y:400, w:120, h:60, label:"A: reporter", color:"blue"},
+    {id:"t", x:590, y:230, w:140, h:60, label:"T: firewall tool", sub:"sensitive sink", color:"orange"},
+    {id:"h", x:590, y:400, w:140, h:60, label:"H: human", sub:"review gate", color:"green"},
+    {id:"cp", x:780, y:40, w:200, h:80, label:"Control plane", sub:"placement (Alg. 2)\nonline adapter (Alg. 3)", color:"purple"}
+  ],
+  edges: [
+    {id:"ex", from:"x", to:"a1", label:"x2a"}, {id:"em", from:"m", to:"a1", label:"a2m"},
+    {id:"e12", from:"a1", to:"a2", label:"a2a (uninspected)"}, {id:"e13", from:"a1", to:"a3", label:"a2a"},
+    {id:"e2t", from:"a2", to:"t", label:"a2t INSPECTED", color:"green", width:4},
+    {id:"e3h", from:"a3", to:"h", label:"a2h"}, {id:"ecp", from:"cp", to:"t", dash:true, label:"xDS push"}
+  ],
+  texts: [
+    {id:"lab", x:20, y:535, text:"label = ⟨ provenance ∪, sensitivity ⊔, capability ∩ grant, taint noisy-OR ⟩, Ed25519-signed", cls:"math"},
+    {id:"tau0", x:20, y:215, text:"τ = 0.30", cls:"math"},
+    {id:"tau1", x:330, y:215, text:"τ̄ = 0.30 (carried)", cls:"math"},
+    {id:"tau2", x:560, y:330, text:"clf 0.62 → judge → τ̂ = 0.89 ≥ θ=0.5", cls:"math"},
+    {id:"q", x:330, y:165, text:"QUARANTINE + revoke flow (40 ms P95)", cls:"big", color:"red"},
+    {id:"bayes", x:760, y:445, text:"flag: odds × α/β ≈ ×31", cls:"math"},
+    {id:"bayes2", x:760, y:470, text:"pass: odds × 0.06", cls:"math"},
+    {id:"sub1", x:780, y:250, text:"R(X) = Φ(∅) − Φ(X)", cls:"math"},
+    {id:"sub2", x:780, y:275, text:"monotone submodular", cls:"small"},
+    {id:"sub3", x:780, y:295, text:"lazy greedy ≥ (1−1/e)·OPT", cls:"small"},
+    {id:"sub4", x:780, y:315, text:"knapsack: ≥ ½(1−1/e)·OPT", cls:"small"},
+    {id:"geo", x:780, y:370, text:"E[D] ≤ (1−η₀)/η₀", cls:"math"},
+    {id:"geo2", x:780, y:395, text:"62% caught at entry,", cls:"small"},
+    {id:"geo3", x:780, y:413, text:"88% within one hop", cls:"small"}
+  ],
+  charts: [
+    {id:"c1", x:80, y:90, w:400, title:"Attack success rate % (lower is better)", max:60, labelW:130, items:[["No-Defense",55.5,"gray"],["Spotlight",45.5,"gray"],["Ingress-Guard",42,"gray"],["Tool-Filter",21,"gray"],["All-Hops-Clf",19,"orange"],["Btw-Place",12,"orange"],["All-Hops-LLM",10.5,"orange"],["AgentGuard",6.8,"green"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Contagion reach % (lower is better)", max:90, labelW:130, items:[["No-Defense",82,"gray"],["Ingress-Guard",70,"gray"],["Tool-Filter",58,"gray"],["All-Hops-Clf",38,"orange"],["Btw-Place",26,"orange"],["All-Hops-LLM",20,"orange"],["AgentGuard",12,"green"]]},
+    {id:"c3", x:80, y:420, w:400, title:"Added P99 latency ms", max:200, labelW:130, items:[["All-Hops-LLM",190,"red"],["All-Hops-Clf",12,"orange"],["AgentGuard",9,"green"]]},
+    {id:"c4", x:540, y:420, w:400, title:"Ablation: ASR % when removed", max:20, labelW:130, items:[["Placement-Opt",17.5,"red"],["Taint-Prop",15.5,"red"],["Bayesian",12,"orange"],["Provenance",11.8,"orange"],["Capability",10.9,"orange"],["Full",6.8,"green"]]}
+  ],
+  steps: [
+    {title:"A deployment is a typed graph", text:"Agents (A), tools (T), memories (M), humans (H) and external inputs (X) talk over typed channels. Today those channels carry <b>no security meaning</b>: a message doesn't say where it came from or what it may trigger.", show:["x","m","a1","a2","a3","t","h","ex","em","e12","e13","e2t","e3h"]},
+    {title:"The threat: contagion", text:"A poisoned document captures one agent, which relays it to peers like a worm. Undefended, <b>peer messages succeed 71%</b> of the time and one injection reaches ~88% of the graph. A perimeter guard still lets 75% through.", flow:[["ex","red"],["e12","red"],["e13","red"],["e2t","red"]], hl:["x","a1","a2","a3","t"]},
+    {title:"Every message carries a signed label", text:"A mediator (Envoy Wasm sidecar) on every channel joins the inputs' labels: provenance by <b>union</b>, sensitivity by lattice <b>join</b>, capability by <b>intersection</b> with the node's grant (least privilege), taint by <b>noisy-OR</b> 1 − Π(1 − τᵢ).", show:["lab"], hl:["lab"]},
+    {title:"Taint travels across hops", text:"The poisoned advisory enters with taint 0.30. The triage agent relays it over an <b>uninspected</b> peer channel, and noisy-OR carries the suspicion forward. The floor τ̄ can only rise along a flow (Lemma 1).", show:["tau0","tau1"], hl:["x","a1","a2","tau0","tau1"], flow:[["ex","red"],["e12","orange"]]},
+    {title:"Inspection + Bayesian update", text:"On an inspected edge, the fast classifier (Prompt-Guard 86M) scores 0.62, which escalates to the LLM judge (Llama-Guard 8B). Bayes with (α, β) turns a flag into ×31 odds. Posterior 0.89 ≥ θ = 0.5.", show:["tau2","bayes","bayes2"], hl:["e2t","tau2","bayes","bayes2"], flow:[["e2t","orange"]]},
+    {title:"First catch revokes the whole flow", text:"Quarantine drops the message, revokes the flow ID at <b>every</b> mediator within ~40 ms, freezes the sender, and alerts a human. Containment, not just detection.", show:["q"], hl:["q","t","a2"]},
+    {title:"Where to inspect? Submodular placement", text:"Inspection costs compute and latency, so the control plane picks channels to minimize expected damage Φ under a budget. It's <b>NP-hard</b> (from max coverage), but the reduction R(X) is <b>monotone submodular</b>, so CELF lazy greedy is near-optimal. An online Hedge-per-slot adapter keeps it fresh (no-regret).", show:["cp","ecp","sub1","sub2","sub3","sub4"], hl:["cp","sub1","sub2","sub3","sub4","e2t"], flow:[["ecp","purple"]]},
+    {title:"Containment theorem", text:"Each inspected crossing catches with probability ≥ η₀, and one catch kills the flow, so surviving crossings are at most geometric. Measured: <b>62% quarantined at entry, 88% within one hop</b>.", show:["geo","geo2","geo3"], hl:["geo","geo2","geo3"]},
+    {title:"Results: security", reset:true, text:"ASR <b>55.5% → 6.8%</b>, reach <b>82% → 12%</b>. Btw-Place uses the same detectors and budget, only different siting, and gets 12%: that isolates the value of the placement algorithm.", show:["c1","c2"]},
+    {title:"Results: cost and ablation", text:"Judge-on-every-hop costs 190 ms; AgentGuard adds <b>9 ms P99</b> and 12% overhead with utility 67% vs 69% undefended. Removing the placement optimizer or taint propagation hurts the most.", show:["c3","c4"], hl:["c3","c4"]}
+  ]
+});
+</script></body></html>

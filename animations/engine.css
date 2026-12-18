@@ -1,0 +1,34 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b1120; color: #e2e8f0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+#app { max-width: 1100px; margin: 0 auto; padding: 18px 20px 30px; }
+header { position: relative; }
+header h1 { margin: 0; font-size: 24px; }
+header .sub { margin: 4px 0 12px; color: #94a3b8; }
+header .back { position: absolute; right: 0; top: 4px; color: #93c5fd; font-size: 14px; }
+.stage { background: #111827; border: 1px solid #1f2937; border-radius: 14px; }
+svg { width: 100%; height: auto; display: block; }
+.item { transition: opacity .6s ease; }
+.nlabel { fill: #f8fafc; font-size: 15px; font-weight: 600; }
+.nsub { fill: #cbd5e1; font-size: 12px; }
+.elabel { fill: #cbd5e1; font-size: 12px; paint-order: stroke; stroke: #111827; stroke-width: 4px; }
+.free { fill: #e2e8f0; font-size: 14px; }
+.free.big { font-size: 20px; font-weight: 700; }
+.free.math { font-family: "SF Mono", Menlo, monospace; font-size: 15px; fill: #fde68a; }
+.free.small { font-size: 12px; fill: #94a3b8; }
+.ctitle { fill: #f8fafc; font-size: 14px; font-weight: 700; }
+.clabel { fill: #cbd5e1; font-size: 12.5px; }
+.cval { fill: #f8fafc; font-size: 12.5px; font-weight: 600; }
+.bar { transition: width 1s ease; }
+.caption { margin-top: 14px; min-height: 120px; background: #111827; border-radius: 12px; padding: 12px 18px; border-left: 4px solid #3b82f6; }
+.caption .stepno { color: #64748b; font-size: 13px; }
+.caption h2 { margin: 2px 0 6px; font-size: 19px; }
+.caption p { margin: 0; color: #cbd5e1; }
+.caption b { color: #fde68a; }
+nav { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+nav button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; padding: 7px 14px; cursor: pointer; font-size: 14px; }
+nav button:hover { background: #334155; }
+.dots { display: flex; gap: 5px; margin-left: 10px; flex-wrap: wrap; }
+.dot { width: 13px; height: 13px; padding: 0 !important; border-radius: 50% !important; }
+.dot.on { background: #3b82f6 !important; }
+footer { margin-top: 10px; color: #64748b; font-size: 13px; }

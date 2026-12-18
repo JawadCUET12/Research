@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "MAVREN: Running VLMs on a UAV's Edge Computer",
+  subtitle: "EAAI 2025. Encode → block floating point → LUT bit-wise math → branch-and-bound scheduling on a Jetson Orin NX.",
+  nodes: [
+    {id:"cam", x:20, y:120, w:120, h:60, label:"Camera", sub:"SAR video", color:"gray"},
+    {id:"enc", x:180, y:110, w:170, h:80, label:"1 Visual Encoder", sub:"CNN → LSTM →\nattention → c", color:"blue"},
+    {id:"bfp", x:390, y:110, w:170, h:80, label:"2 Block-FP", sub:"shared exponent/block\nbits ∝ variance", color:"teal"},
+    {id:"lut", x:600, y:110, w:170, h:80, label:"3 Bit-wise exec", sub:"LUT multiply\nXOR/AND add", color:"purple"},
+    {id:"bb", x:600, y:290, w:170, h:80, label:"4 Branch & Bound", sub:"task → processor\nmin αE + βL", color:"orange"},
+    {id:"cpu", x:820, y:240, w:150, h:55, label:"CPU cores", color:"gray"},
+    {id:"gpu", x:820, y:330, w:150, h:55, label:"GPU / DLA", sub:"TensorRT", color:"gray"},
+    {id:"vlm", x:820, y:110, w:150, h:80, label:"VLM answer", sub:"LLaVA-13B / VILA-7B\nW4A16", color:"red"}
+  ],
+  edges: [
+    {id:"e1", from:"cam", to:"enc"}, {id:"e2", from:"enc", to:"bfp", label:"c"}, {id:"e3", from:"bfp", to:"lut"},
+    {id:"e4", from:"lut", to:"vlm"}, {id:"e5", from:"lut", to:"bb", label:"tasks"},
+    {id:"e6", from:"bb", to:"cpu"}, {id:"e7", from:"bb", to:"gpu"}
+  ],
+  texts: [
+    {id:"b1", x:330, y:250, text:"e_i = max ⌊log₂|c_ij|⌋   ĉ_ij = round(c_ij / 2^e_i)", cls:"math"},
+    {id:"b2", x:330, y:275, text:"more variance → more mantissa bits (Σ b_i ≤ B_total)", cls:"small"},
+    {id:"l1", x:20, y:420, text:"ERF = E_float / E_bit up to 5×;  accuracy loss < 0.7%", cls:"math"},
+    {id:"bb1", x:20, y:460, text:"Best-first search, prune if lower bound ≥ best so far; α↑ when battery low, β↑ when urgent", cls:"small"},
+    {id:"bb2", x:20, y:480, text:"Objective: w₁·accuracy − w₂·energy + w₃·throughput (0.33/0.33/0.34), τ ≤ 100 ms, E ≤ 10 Wh", cls:"small"}
+  ],
+  charts: [
+    {id:"c1", x:60, y:90, w:400, title:"INT8 throughput FPS (VILA)", max:30, labelW:130, items:[["HSEI",19.53,"gray"],["MAVREN",24.63,"green"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Gain vs best baseline (%)", max:30, labelW:150, items:[["Throughput",26.11,"green","+26%"],["Energy saved",23.5,"green","≈23–24%"],["Latency cut",13.51,"green","up to 13.5%"],["Detection acc.",7,"green","+7%"]]},
+    {id:"c3", x:300, y:320, w:400, title:"Block size d_B vs power (W)", max:40, labelW:130, items:[["16",35,"red"],["32",28,"orange"],["64",19,"green"],["128",18,"gray"],["256",15,"gray"]]}
+  ],
+  steps: [
+    {title:"Why it's hard", text:"A SAR drone wants a VLM that <b>explains</b> the scene, but has a 40 W Jetson Orin NX, a battery, strict latency and often <b>no network</b>. VLMs are autoregressive with uneven load; normal schedulers aren't built for this.", show:["cam","vlm"], hl:["vlm"]},
+    {title:"1. Compress the video", text:"Conv features → pooling → <b>LSTM</b> for temporal context → single-head attention weights key frames into one context vector c. LSTM chosen because it is cheap and predictable on the Jetson.", show:["enc","e1"], hl:["enc"], flow:["e1"]},
+    {title:"2. Block floating point", text:"Split c into blocks. Each block shares one exponent; mantissa bits go where variance is high. Between INT and FP in cost and accuracy, linear time O(d).", show:["bfp","e2","b1","b2"], hl:["bfp","b1","b2"], flow:["e2"]},
+    {title:"3. Lookup-table arithmetic", text:"Mantissa products come from a <b>LUT</b> then shift by exponents; adds use XOR/AND carries; divide = LUT reciprocal; activations are piecewise-linear LUTs. Up to <b>5× less energy</b>.", show:["lut","e3","e4","l1"], hl:["lut","l1"], flow:["e3","e4"]},
+    {title:"4. Branch-and-bound scheduler", text:"Assign tasks to processors to minimize J = α·Energy + β·Latency under deadline and capacity constraints (an NP-hard assignment problem). Prune branches that can't beat the best so far; adapt weights at runtime.", show:["bb","e5","cpu","gpu","e6","e7","bb1","bb2"], hl:["bb","bb1","bb2"], flow:["e5","e6","e7"]},
+    {title:"Results", reset:true, text:"Real quadcopter, Jetson Orin NX, LLaVA-1.6 13B and VILA 7B. Up to <b>+26% throughput</b>, ~23–24% less energy, up to 13.5% lower latency, +7% detection accuracy.", show:["c1","c2"]},
+    {title:"Block-size trade-off", text:"Smaller blocks cost more power (more exponents). The paper picks 64 (19 W). Interview tip: the paper states block size and bit budget inconsistently (32/64 vs 64/2048); know that.", show:["c3"], hl:["c3"]}
+  ]
+});
+</script></body></html>

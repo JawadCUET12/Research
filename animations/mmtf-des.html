@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "MMTF-DES: Multimodal Transformer Fusion for Desire, Emotion, Sentiment",
+  subtitle: "Neurocomputing 2025. Two vision-language transformers read the same image-text pair; their pooled vectors are fused early.",
+  nodes: [
+    {id:"img", x:20, y:80, w:150, h:60, label:"Image", sub:"social media post", color:"gray"},
+    {id:"txt", x:20, y:300, w:150, h:60, label:"Title + caption", sub:"[CLS] t [SEP] c [SEP]", color:"gray"},
+    {id:"patch", x:210, y:80, w:150, h:60, label:"32×32 patches", sub:"linear projection", color:"teal"},
+    {id:"vilt", x:410, y:110, w:170, h:70, label:"ViLT", sub:"BERT tokens + patches\none transformer", color:"blue"},
+    {id:"vault", x:410, y:270, w:170, h:70, label:"VAuLT", sub:"BERTweet → ViLT", color:"purple"},
+    {id:"cat", x:630, y:190, w:150, h:70, label:"Concat 1536-d", sub:"EARLY fusion", color:"orange"},
+    {id:"msd", x:820, y:110, w:160, h:70, label:"Multi-sample", sub:"dropout ×3 masks\nshared FC", color:"green"},
+    {id:"out", x:820, y:280, w:160, h:70, label:"Label", sub:"sentiment / emotion /\ndesire (7 classes)", color:"red"}
+  ],
+  edges: [
+    {id:"e1", from:"img", to:"patch"}, {id:"e2", from:"patch", to:"vilt"}, {id:"e3", from:"patch", to:"vault"},
+    {id:"e4", from:"txt", to:"vilt"}, {id:"e5", from:"txt", to:"vault"},
+    {id:"e6", from:"vilt", to:"cat", label:"pool 768"}, {id:"e7", from:"vault", to:"cat", label:"pool 768"},
+    {id:"e8", from:"cat", to:"msd"}, {id:"e9", from:"msd", to:"out", label:"avg"}
+  ],
+  texts: [
+    {id:"d1", x:560, y:420, text:"p = 0.1/0.2/0.3 → shared FC → mean loss", cls:"math"},
+    {id:"d2", x:560, y:445, text:"≈ +1.7 macro-F1 on average", cls:"small"},
+    {id:"w1", x:20, y:440, text:"Why two models? The task is text-dominated (image-only ResNet: 49% F1 on desire)", cls:"small"},
+    {id:"w2", x:20, y:460, text:"so two different text 'readers' (BERT vs tweet-trained BERTweet) give complementary errors", cls:"small"}
+  ],
+  charts: [
+    {id:"c1", x:60, y:90, w:400, title:"Desire macro-F1 by modality", max:100, labelW:130, items:[["ResNet (image)",49.2,"gray"],["ViLT",77.78,"blue"],["BERTweet (text)",78.86,"teal"],["VAuLT",81.45,"purple"],["MMTF-DES",83.11,"green"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Early vs late fusion (macro-F1)", max:100, labelW:130, items:[["Sent. early",88.44,"green"],["Sent. late",87.39,"gray"],["Emo. early",84.26,"green"],["Emo. late",79.96,"gray"],["Desire early",83.11,"green"],["Desire late",78.47,"gray"]]},
+    {id:"c3", x:300, y:370, w:400, title:"Final macro-F1 (MSED)", max:100, labelW:130, items:[["Sentiment",88.44,"green"],["Emotion",84.26,"green"],["Desire",83.11,"green"]]}
+  ],
+  steps: [
+    {title:"Input: an image-text post", text:"MSED dataset: each sample is an image + title + caption, labeled for <b>sentiment (3)</b>, <b>emotion (6)</b> and <b>desire (7)</b>: family, romance, vengeance, curiosity, tranquility, social contact, none.", show:["img","txt"]},
+    {title:"Encode the pair jointly", text:"ViLT has <b>no CNN and no region detector</b>: image patches are linearly embedded and fed with the word tokens into one transformer. Pairwise encoding captures image-text interactions that separate encoders miss.", show:["patch","e1","vilt","e2","e4"], hl:["vilt","patch"], flow:["e1","e2","e4"]},
+    {title:"A second reader: VAuLT", text:"VAuLT replaces ViLT's weak text embeddings with a pretrained language model's output. Here it's <b>BERTweet</b>, which was trained on tweets and suits social media text.", show:["vault","e3","e5","w1","w2"], hl:["vault"], flow:["e3","e5"]},
+    {title:"Early fusion", text:"Concatenate the two 768-d pooler outputs <b>before</b> the dense layers, so later layers learn how to combine them. Late fusion (separate dense layers first) was 1–4.6 points worse.", show:["cat","e6","e7"], hl:["cat"], flow:["e6","e7"]},
+    {title:"Multi-sample dropout", text:"Apply several dropout masks to the same vector, pass each through the <b>same</b> classifier, average the losses. Like training several thinned networks per step: faster convergence, less overfitting.", show:["msd","e8","out","e9","d1","d2"], hl:["msd","d1","d2"], flow:["e8","e9"]},
+    {title:"Results: why fusion", reset:true, text:"Image alone is weak; each single model wins somewhere; the fusion beats both everywhere. <b>Early fusion wins on all three tasks.</b>", show:["c1","c2"]},
+    {title:"Final scores", text:"Sentiment 88.44, emotion 84.26, desire 83.11 macro-F1: <b>+3%, +2.2%, ~+1%</b> over the previous best (BERT+ResNet). Use macro-F1, not accuracy: 'none' is 48% of desire labels.", show:["c3"], hl:["c3"]}
+  ]
+});
+</script></body></html>

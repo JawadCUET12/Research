@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "OASIS: Occlusion-Aware Satellite + UAV Damage Assessment",
+  subtitle: "DCOSS-IoT 2026. Satellite prior → VLM cross-view sensor → EKF over all buildings → fly where a look cuts the most uncertainty.",
+  nodes: [
+    {id:"sat", x:20, y:60, w:150, h:70, label:"Satellite", sub:"nadir, wide area", color:"gray"},
+    {id:"prior", x:210, y:60, w:170, h:70, label:"Prior μ₀, Σ₀", sub:"severity per building\n+ uncertainty", color:"teal"},
+    {id:"hf", x:20, y:200, w:150, h:60, label:"Height field", sub:"from satellite", color:"gray"},
+    {id:"vis", x:210, y:200, w:170, h:70, label:"W(x) = V·Q", sub:"ray-cast visibility ×\nview quality", color:"orange"},
+    {id:"uav", x:20, y:340, w:150, h:60, label:"UAV image", sub:"oblique facades", color:"blue"},
+    {id:"vlm", x:210, y:330, w:170, h:80, label:"VILA-2.7B", sub:"structured prompts\nsat vs UAV → z (0–1)", color:"purple"},
+    {id:"ekf", x:450, y:190, w:180, h:90, label:"EKF update", sub:"H̃ = W·H, R(x) small\nwhen view is good", color:"blue"},
+    {id:"ig", x:690, y:60, w:180, h:80, label:"Info gain", sub:"I(x) = tr Σ − tr Σ⁺(x)\n(no image needed)", color:"green"},
+    {id:"plan", x:690, y:330, w:180, h:80, label:"Receding horizon", sub:"max Σ I − energy\n− safety; first move", color:"green"}
+  ],
+  edges: [
+    {id:"e1", from:"sat", to:"prior"}, {id:"e2", from:"hf", to:"vis"}, {id:"e3", from:"uav", to:"vlm"},
+    {id:"e4", from:"prior", to:"ekf"}, {id:"e5", from:"vis", to:"ekf"}, {id:"e6", from:"vlm", to:"ekf", label:"z"},
+    {id:"e7", from:"ekf", to:"ig", label:"Σ"}, {id:"e8", from:"ig", to:"plan", label:"score poses"},
+    {id:"e9", from:"plan", to:"uav", curve:0.25, label:"fly to next view"}
+  ],
+  texts: [
+    {id:"k1", x:430, y:330, text:"K = Σ H̃ᵀ (H̃ Σ H̃ᵀ + R)⁻¹", cls:"math"},
+    {id:"k2", x:430, y:355, text:"μ⁺ = μ + K(z − h(μ)),  Σ⁺ = Σ − K H̃ Σ", cls:"math"},
+    {id:"o1", x:20, y:470, text:"Occluded building → V ≈ 0 → H̃ ≈ 0 → no information → planner avoids that pose", cls:"small"},
+    {id:"o2", x:20, y:490, text:"A-optimal design: minimize the trace (total variance) of the belief", cls:"small"}
+  ],
+  charts: [
+    {id:"c1", x:60, y:90, w:400, title:"Accuracy: WideArea", max:1, labelW:120, items:[["Random",0.723,"gray"],["Lawnmower",0.777,"gray"],["Heuristic",0.825,"gray"],["OASIS",0.875,"green"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Accuracy: dense structures", max:1, labelW:120, items:[["Random",0.689,"gray"],["Lawnmower",0.744,"gray"],["Heuristic",0.798,"gray"],["OASIS",0.854,"green"]]}
+  ],
+  steps: [
+    {title:"Satellite gives a prior", text:"Satellite images arrive first and cover everything, but only show roofs. A satellite model gives each building a <b>severity estimate in [0,1] with uncertainty</b>. Satellites tend to <b>underestimate severe damage</b>.", show:["sat","prior","e1"], hl:["prior"], flow:["e1"]},
+    {title:"Which buildings can the drone actually see?", text:"Ray casting through a height field gives visibility V from each candidate pose; Q scores altitude, angle and texture. W = V·Q enters the filter itself. <b>This is the key novelty.</b>", show:["hf","vis","e2","o1"], hl:["vis","o1"], flow:["e2"]},
+    {title:"VLM as a structured sensor", text:"VILA-2.7B gets the UAV image + satellite tile with 5 structured prompts (prior, visible damage, cross-view comparison, occlusion check, final severity + confidence) and outputs a measurement z.", show:["uav","vlm","e3"], hl:["vlm"], flow:["e3"]},
+    {title:"EKF over all buildings", text:"Gaussian belief over N buildings with a full covariance (neighbors can be correlated). The VLM is linearized (Jacobian by autodiff), scaled by W. Good views have small noise R.", show:["ekf","e4","e5","e6","k1","k2"], hl:["ekf","k1","k2"], flow:["e4","e5","e6"]},
+    {title:"Score views before flying", text:"Information gain I(x) = tr Σ − tr Σ⁺(x) depends only on geometry and the current belief, <b>not on the image</b>, so the drone can score many candidate poses cheaply.", show:["ig","e7","o2"], hl:["ig","o2"], flow:["e7"]},
+    {title:"Receding-horizon planning", text:"Plan H steps that maximize information gain minus energy and obstacle penalties, apply the first control, then re-plan. The loop goes to the <b>missing evidence</b>.", show:["plan","e8","e9"], hl:["plan"], flow:[["e8","green"],["e9","green"]]},
+    {title:"Results", reset:true, text:"About <b>+5 points accuracy</b> over the density heuristic in both scenarios (0.875 vs 0.825, 0.854 vs 0.798). The ranking holds on every metric, and OASIS corrected the satellite's underestimation of severe damage.", show:["c1","c2"]}
+  ]
+});
+</script></body></html>

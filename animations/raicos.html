@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "RAI-CoS: Reliability- and AoI-Aware Collaborative Multi-UAV Tracking",
+  subtitle: "Computers 2026. Trust → Fuse → Transmit → Act over lossy, delayed, reordered links.",
+  nodes: [
+    {id:"src", x:20, y:60, w:150, h:80, label:"Sources", sub:"UAVs σ=3.5 m, monitors\n(may bias), crowd\n(heavy-tailed)", color:"gray"},
+    {id:"trust", x:210, y:60, w:180, h:80, label:"TRUST", sub:"Beta(α,β) per source ×\ncontext; use 5th pct.", color:"orange"},
+    {id:"gate", x:210, y:200, w:180, h:70, label:"Innovation gate", sub:"χ² 99.5% + inlier prob η\nreject / downweight / accept", color:"orange"},
+    {id:"fuse", x:440, y:60, w:190, h:80, label:"FUSE", sub:"insert at GENERATION\ntime, replay (OOSM)", color:"blue"},
+    {id:"ci", x:440, y:200, w:190, h:70, label:"Provenance + CI", sub:"duplicate → drop\nunknown corr. → CI", color:"blue"},
+    {id:"tx", x:680, y:60, w:180, h:80, label:"TRANSMIT", sub:"value/byte at receiver:\np_del·urgency·ΔI", color:"teal"},
+    {id:"q", x:680, y:200, w:180, h:70, label:"Virtual queue Q", sub:"Q ← max(0, Q + bytes\n− budget)", color:"teal"},
+    {id:"act", x:440, y:350, w:190, h:80, label:"ACT", sub:"set-attention + GRU(256)\nMAPPO policy", color:"green"},
+    {id:"net", x:780, y:350, w:180, h:70, label:"Lossy network", sub:"20% loss, 2 s delay,\nreorder, duplicates", color:"red"}
+  ],
+  edges: [
+    {id:"e1", from:"src", to:"trust"}, {id:"e2", from:"trust", to:"gate"}, {id:"e3", from:"gate", to:"fuse"},
+    {id:"e4", from:"fuse", to:"ci"}, {id:"e5", from:"ci", to:"tx"}, {id:"e6", from:"tx", to:"q"},
+    {id:"e7", from:"q", to:"net"}, {id:"e8", from:"ci", to:"act", label:"beliefs"}, {id:"e9", from:"net", to:"src", curve:-0.25, dash:true, label:"late / out of order"}
+  ],
+  texts: [
+    {id:"b1", x:20, y:300, text:"correct (y=1) only if a LATER, INDEPENDENT source confirms", cls:"small"},
+    {id:"b2", x:20, y:320, text:"forgetting ρ = 0.995; shrink sparse contexts to source/type priors", cls:"small"},
+    {id:"ci1", x:20, y:360, text:"P_CI⁻¹ = ω P₁⁻¹ + (1−ω) P₂⁻¹", cls:"math"},
+    {id:"ly", x:680, y:300, text:"max Σ x·(V·g − Q·bytes), V = 8", cls:"math"},
+    {id:"ly2", x:680, y:320, text:"O(1/V) utility gap vs O(V) backlog", cls:"small"},
+    {id:"key", x:20, y:500, text:"Freshness ≠ value: a fresh biased report can hurt; an old precise one helps if placed at the right time.", cls:"big", color:"orange"}
+  ],
+  charts: [
+    {id:"c1", x:60, y:90, w:400, title:"Tracking continuity % (nominal)", max:100, labelW:130, items:[["Local only",66.8,"gray"],["AllShare",77.2,"gray"],["CACOM",79.8,"gray"],["CoDe",80.4,"gray"],["VIL2C",81.0,"gray"],["RAI-CoS",85.7,"green"],["Oracle",89.8,"blue"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Transmitted MB (lower is better)", max:55, labelW:130, items:[["AllShare",49.6,"red"],["CoDe",21.1,"gray"],["CACOM",20.8,"gray"],["VIL2C",18.5,"gray"],["RAI-CoS",13.7,"green"]]},
+    {id:"c3", x:300, y:350, w:400, title:"RMSE m", max:20, labelW:130, items:[["Local only",18.9,"gray"],["VIL2C",11.8,"gray"],["RAI-CoS",9.1,"green"]]}
+  ],
+  steps: [
+    {title:"The setting", text:"8 drones track 10 vehicles with help from roadside monitors and phones. Links drop, delay, reorder and duplicate packets. Four questions: <b>whom to trust, what time is a report about, have I counted it already, what to send</b>.", show:["src","net","e9"], hl:["net"], flow:[["e9","red"]]},
+    {title:"TRUST: context-aware reliability", text:"A Beta posterior per source <b>and context</b> (range, visibility, motion), learned from later independent confirmations. Use the conservative <b>5th percentile</b>, so new sources stay cautious.", show:["trust","e1","b1","b2"], hl:["trust","b1","b2"], flow:["e1"]},
+    {title:"Check this report too", text:"Source history isn't enough: a Mahalanobis gate plus a Gaussian-vs-outlier mixture gives an inlier probability η. Reject, downweight (inflate R) or accept.", show:["gate","e2"], hl:["gate"], flow:["e2"]},
+    {title:"FUSE at the right time", text:"A 2 s-old report says where the car <b>was</b>. Insert it at its generation time in a 15 s buffer and replay forward (out-of-sequence measurement). Drop exact duplicates by ancestry; use <b>covariance intersection</b> when correlation is unknown.", show:["fuse","ci","e3","e4","ci1"], hl:["fuse","ci","ci1"], flow:["e3","e4"]},
+    {title:"TRANSMIT what the receiver lacks", text:"Value = delivery prob × urgency × predicted entropy drop <b>at the receiver</b>, minus duplicate and energy penalties. A Lyapunov virtual queue raises the price of bytes when over budget.", show:["tx","q","e5","e6","e7","ly","ly2"], hl:["tx","q","ly","ly2"], flow:[["e5","teal"],["e6","teal"],["e7","teal"]]},
+    {title:"ACT with memory", text:"A recurrent MAPPO policy (set attention over targets, GRU memory for silent periods) flies the drones on these beliefs. Centralized training, decentralized execution.", show:["act","e8","key"], hl:["act","key"], flow:[["e8","green"]]},
+    {title:"Results", reset:true, text:"Nominal (20% loss, 2 s delay): continuity <b>85.7% vs 81.0%</b> for VIL2C with <b>26% fewer bytes</b>. AllShare sends 3.6× more and still does worse: more communication isn't better.", show:["c1","c2"]},
+    {title:"Accuracy", text:"RMSE 9.1 m vs 11.8 m (−23%). Under severe stress continuity holds at 70.9% vs 60.1%.", show:["c3"], hl:["c3"]}
+  ]
+});
+</script></body></html>

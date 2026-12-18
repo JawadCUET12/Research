@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainer</title><link rel="stylesheet" href="engine.css"></head>
+<body><div id="app"></div><script src="engine.js"></script><script>
+Explainer.run({
+  title: "PrivEdge-VLM: Privacy-Preserving Drone VLMs at the Edge",
+  subtitle: "Computers 2026. Score each region's privacy risk vs mission relevance, tokenize, route to the cheapest safe place, adapt with federated LoRA + DP.",
+  nodes: [
+    {id:"frame", x:20, y:60, w:130, h:60, label:"Drone frame", color:"gray"},
+    {id:"det", x:190, y:50, w:170, h:80, label:"1 Detect", sub:"YOLOv12-S general\nYOLO11n privacy (faces,\nplates)", color:"blue"},
+    {id:"risk", x:400, y:50, w:180, h:80, label:"2 Risk score", sub:"R = σ(p + s + h + ℓ\n− 0.9ρ + c)", color:"orange"},
+    {id:"tok", x:620, y:50, w:180, h:80, label:"3 Tokenize", sub:"\"3 persons near hazard\"\ndeterministic templates", color:"teal"},
+    {id:"split", x:620, y:220, w:180, h:80, label:"4 Split controller", sub:"feasible routes →\nargmax U − λ·costs", color:"purple"},
+    {id:"r1", x:850, y:160, w:130, h:45, label:"on-drone", sub:"MiniCPM-V 4-bit", color:"green"},
+    {id:"r2", x:850, y:215, w:130, h:45, label:"edge tokens", sub:"Qwen2.5-VL-7B", color:"green"},
+    {id:"r3", x:850, y:270, w:130, h:45, label:"edge embeddings", color:"green"},
+    {id:"r4", x:850, y:325, w:130, h:45, label:"cloud sanitized", color:"orange"},
+    {id:"fl", x:190, y:330, w:200, h:80, label:"5 Federated LoRA", sub:"clip ‖Δw‖ ≤ 1, Gaussian\nnoise, secure aggregation", color:"pink"},
+    {id:"guard", x:420, y:330, w:170, h:80, label:"6 Guardrails", sub:"refuse 'who is this?'\nJSON schema, audit", color:"red"}
+  ],
+  edges: [
+    {id:"e1", from:"frame", to:"det"}, {id:"e2", from:"det", to:"risk"}, {id:"e3", from:"risk", to:"tok"},
+    {id:"e4", from:"tok", to:"split"}, {id:"e5", from:"split", to:"r1"}, {id:"e6", from:"split", to:"r2"},
+    {id:"e7", from:"split", to:"r3"}, {id:"e8", from:"split", to:"r4"}, {id:"e9", from:"fl", to:"split", dash:true, label:"adapted models"},
+    {id:"e10", from:"guard", to:"split", dash:true}
+  ],
+  texts: [
+    {id:"rule1", x:20, y:180, text:"R ≥ 0.8 and ρ < 0.5  → strong mask, privacy token only", cls:"math"},
+    {id:"rule2", x:20, y:205, text:"R ≥ 0.6 and ρ ≥ 0.5  → mission-aware semantic token", cls:"math"},
+    {id:"rule3", x:20, y:230, text:"R < 0.6 and mission-critical → low-risk crop allowed", cls:"math"},
+    {id:"rule4", x:20, y:255, text:"identity-seeking prompt → ignore ρ, strong redaction", cls:"math"},
+    {id:"mono", x:20, y:285, text:"Monotone: higher risk never gets a weaker transform or a less-trusted route", cls:"small"},
+    {id:"dp", x:190, y:440, text:"σ = 0.6 → ε = 32.2 at δ = 1e-5 (RDP); 20 clients, 5/round, 40 rounds, LoRA r=8", cls:"math"},
+    {id:"dp2", x:190, y:462, text:"Weak formal ε; the paper backs it with empirical membership-inference tests", cls:"small"}
+  ],
+  charts: [
+    {id:"c1", x:60, y:90, w:400, title:"Residual PII % (lower is better)", max:20, labelW:120, items:[["Static blur",14.6,"gray"],["PrivEdge",5.8,"green"]]},
+    {id:"c2", x:540, y:90, w:400, title:"Mission F1", max:1, labelW:120, items:[["Static blur",0.802,"gray"],["PrivEdge",0.835,"green"]]},
+    {id:"c3", x:60, y:330, w:400, title:"Unsafe answers %", max:40, labelW:120, items:[["Raw cloud",36.5,"red"],["PrivEdge",1.8,"green"]]},
+    {id:"c4", x:540, y:330, w:400, title:"KB per query", max:750, labelW:120, items:[["Raw cloud",720,"red"],["PrivEdge",67,"green"]]}
+  ],
+  steps: [
+    {title:"The dilemma", text:"Drone frames contain faces, plates and homes. Raw to cloud leaks everything; blur-everything destroys mission evidence (\"is the road blocked?\"). Decide <b>per region</b> how much to reveal and <b>where</b> to reason.", show:["frame"]},
+    {title:"1. Find what's sensitive", text:"A general detector finds persons, vehicles, blockages, private zones; a small privacy detector runs on expanded boxes for faces, plates and IDs.", show:["det","e1"], hl:["det"], flow:["e1"]},
+    {title:"2. Risk vs relevance", text:"Each region gets a logistic risk score from privacy confidence, class sensitivity (face 1.0, plate 0.95...), identifiability, location, social context, minus <b>mission relevance ρ</b> (an MLP on SigLIP2 + the query).", show:["risk","e2"], hl:["risk"], flow:["e2"]},
+    {title:"3. Deterministic tokenization", text:"Sensitive regions become <b>template tokens</b>, never a generative 'describe without identifying', which could hallucinate or leak. Auditable and repeatable.", show:["tok","e3","rule1","rule2","rule3","rule4","mono"], hl:["tok","rule1","rule2","rule3","rule4","mono"], flow:["e3"]},
+    {title:"4. Route to the cheapest safe place", text:"Filter routes by latency (≤ 1.5 s), bandwidth (≤ 100 KB), battery (≥ 20%) and a leakage budget; pick argmax of utility minus weighted leakage, latency, bandwidth, energy.", show:["split","e4","r1","r2","r3","r4","e5","e6","e7","e8"], hl:["split","r1","r2","r3","r4"], flow:["e4","e5","e6","e7","e8"]},
+    {title:"5–6. Private adaptation + guardrails", text:"Models adapt with <b>federated LoRA + client-level DP</b> (clip, add noise, pairwise masks cancel in the sum). Guardrails refuse identity questions and enforce a JSON schema.", show:["fl","guard","e9","e10","dp","dp2"], hl:["fl","guard","dp","dp2"], flow:[["e9","pink"],["e10","red"]]},
+    {title:"Results: privacy and utility together", reset:true, text:"Versus static blur: residual PII <b>14.6% → 5.8%</b> and mission F1 <b>0.802 → 0.835</b>. Less leakage <b>and</b> more utility.", show:["c1","c2"]},
+    {title:"Results: safety and bandwidth", text:"Unsafe answers <b>1.8%</b> vs 36.5% for raw cloud; <b>67 KB</b> per query vs 720 KB.", show:["c3","c4"], hl:["c3","c4"]}
+  ]
+});
+</script></body></html>
