@@ -20,10 +20,10 @@
     root.innerHTML = `
       <header><h1></h1><p class="sub"></p><a class="back" href="index.html">← all animations</a></header>
       <div class="stage"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"></svg></div>
-      <div class="caption"><div class="stepno"></div><h2></h2><p class="text"></p></div>
+      <div class="row"><div class="caption"><div class="stepno"></div><h2></h2><p class="text"></p></div><aside class="stepterms"><h3>Terms in this step</h3><dl></dl></aside></div>
       <nav><button data-a="prev">◀ Prev</button><button data-a="play">▶ Play</button>
         <button data-a="next">Next ▶</button><div class="dots"></div></nav>
-      <details class="terms" open><summary>Key terms for this paper</summary><dl></dl>
+      <details class="terms"><summary>All key terms for this paper</summary><dl></dl>
         <p class="more">Full list with shared terms: <a href="../TECHNICAL-TERMS.md">TECHNICAL-TERMS.md</a></p></details>
       <footer>Keys: ← → step, space play/pause. Each step adds to the picture; glowing parts are what the step is about.</footer>`;
     root.querySelector("h1").textContent = cfg.title;
@@ -166,6 +166,16 @@
       root.querySelector(".stepno").textContent = `Step ${i + 1} of ${steps.length}`;
       root.querySelector(".caption h2").textContent = steps[i].title;
       root.querySelector(".caption .text").innerHTML = steps[i].text;
+      const sdl = root.querySelector(".stepterms dl"); sdl.innerHTML = "";
+      const pool = [...termKeys, "shared", ...Object.keys(window.TERMS || {})].flatMap(k => (window.TERMS || {})[k] || []);
+      (steps[i].terms || []).forEach(q => {
+        const hit = pool.find(([t]) => t.toLowerCase().startsWith(q.toLowerCase()));
+        if (!hit) return;
+        const dt = document.createElement("dt"); dt.textContent = hit[0];
+        const dd = document.createElement("dd"); dd.innerHTML = md(hit[1]);
+        sdl.append(dt, dd);
+      });
+      root.querySelector(".stepterms").style.display = sdl.children.length ? "" : "none";
       dots.querySelectorAll(".dot").forEach((d, k) => d.classList.toggle("on", k === i));
     }
     function play() {
