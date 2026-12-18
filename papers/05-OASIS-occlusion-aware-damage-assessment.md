@@ -16,6 +16,14 @@
 
 ---
 
+## Practical use case
+**Rapid building-damage triage for FEMA or insurers after a hurricane or earthquake.** Satellite images arrive within hours and give a first guess for every building, but they only see roofs. OASIS sends one drone to the buildings where that guess is most uncertain and where a facade is actually visible (not blocked by a taller neighbor). After 20 minutes of flight, responders have a damage map with a confidence for every building, and the buildings that the satellite rated "minor" but are actually near collapse have been flagged. That decides where search teams and engineers go first.
+
+## Main drawback to raise yourself
+**The visibility model is only as good as the height map, and the EKF assumes one clear answer per building.** Ray casting uses a height field built from pre-event satellite data. After a disaster, rubble, collapsed buildings and trees change the geometry, so "visible" may be wrong. The EKF linearizes the VLM and models each building's damage as a single Gaussian, but a partly seen building can be genuinely ambiguous (either "minor" or "severe"); the authors list a particle filter as future work. Some macro-F1 values in the results table also look inconsistent with precision and recall.
+
+---
+
 ## 2. Problem
 - **Satellite (nadir)** imagery covers wide areas but misses facades, lower floors and anything under a collapsed roof. It underestimates severity.
 - **UAV (oblique)** imagery has the detail, but flight time is limited and **occlusion** from neighboring buildings, debris and trees blocks views.
@@ -54,6 +62,8 @@ Receding horizon:  min Σ[ −I(x) + λ_E·energy + λ_S·safety ] + Λ·tr Σ_{
 6. **Receding-horizon planner:** H steps. Maximize information gain and penalize energy, obstacle proximity and the remaining trace at the horizon. Apply the first control and re-plan.
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#05-oasis)
 
 | Term | Meaning |
 |---|---|

@@ -4,8 +4,9 @@ Interview-ready study guides and animated method explainers for all nine papers 
 
 ## Start here
 1. **[00-research-story-and-interview-prep.md](00-research-story-and-interview-prep.md)**: the 60-second research story, role statements, numbers to memorize, cross-cutting interview questions.
-2. Open **`animations/index.html`** in a browser and watch the explainers.
-3. Read the paper guides in `papers/`.
+2. **[TECHNICAL-TERMS.md](TECHNICAL-TERMS.md)**: plain-English explanations of every technical term, paper by paper.
+3. Open **`animations/index.html`** in a browser and watch the explainers.
+4. Read the paper guides in `papers/`.
 
 ## Papers
 
@@ -24,7 +25,7 @@ Interview-ready study guides and animated method explainers for all nine papers 
 The MAVREN SSRN preprint is the same work as the EAAI paper, so it has no separate guide.
 
 ## Every guide has the same sections
-Citation and your role → 30-second and 2-minute pitch → problem → contributions → method (with a pipeline diagram) → keyword glossary → results tables with "how to read it" → limitations and inconsistencies to be ready for → likely interview questions with answers → cheat sheet.
+Citation and your role → 30-second and 2-minute pitch → **practical use case** → **main drawback to raise yourself** → problem → contributions → method (with a pipeline diagram) → keyword glossary → results tables with "how to read it" → limitations and inconsistencies to be ready for → likely interview questions with answers → cheat sheet.
 
 ## Study plan (about 2 hours)
 | Time | Do |

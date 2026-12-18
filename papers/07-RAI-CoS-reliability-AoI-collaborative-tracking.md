@@ -22,6 +22,14 @@ A recurrent MAPPO policy then flies the drones on these beliefs. Under the nomin
 
 ---
 
+## Practical use case
+**Police or border-patrol drones tracking vehicles across a city with spotty radio links.** Eight drones follow a convoy of vehicles. They also get reports from traffic cameras and citizen phone apps, and the radio links drop or delay packets. RAI-CoS learns that a particular traffic camera has drifted and downweights it, inserts a phone report that arrives 2 s late at the time it was actually taken, avoids counting the same sighting twice when it is relayed through another drone, and sends only the updates that a teammate actually lacks. The team keeps the vehicles in track 86% of the time while staying inside the radio budget.
+
+## Main drawback to raise yourself
+**Everything is validated in simulation, and the system is complex to tune.** Mobility comes from SUMO and network effects from replayed ns-3 traces; mobile crowd sources are simulated. There are many hand-set parameters (forgetting factor 0.995, gate thresholds 0.15/0.65, Lyapunov V = 8, 5th percentile, minimum ΔI), and the reliability model needs later independent confirmations to learn, so a target seen by only one source can't be checked. The MAPPO policy needs 10M training steps per seed, which makes retraining for a new city costly.
+
+---
+
 ## 2. Problem
 - Multi-UAV tracking with **heterogeneous sources**:
   - **UAVs**: σ = 3.5 m.
@@ -83,6 +91,8 @@ ACT       target tokens → set-attention (2 blocks × 4 heads) + UAV and link/q
 7. **Recurrent decentralized control:** a GRU keeps context when packets stop arriving. Set attention handles a variable number of targets.
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#07-rai-cos)
 
 | Term | Meaning |
 |---|---|

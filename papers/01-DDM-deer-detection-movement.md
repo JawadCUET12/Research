@@ -17,6 +17,14 @@
 
 ---
 
+## Practical use case
+**Deer-warning system at a highway hotspot.** IDOT knows which stretches of Illinois roads have the most deer crashes (Jackson County is one). A pole-mounted camera with a small edge computer runs the detector on every frame. When a deer is detected, the movement model checks whether it is heading toward the lanes. If it is, a flashing "DEER CROSSING NOW" sign lights up 200–300 m upstream, or a connected-vehicle message reaches cars nearby. Because the sign only flashes when a deer is actually there and moving toward the road, drivers don't learn to ignore it, which is the main reason static signs fail.
+
+## Main drawback to raise yourself
+**It is too slow and too daylight-dependent to be a real-time safety system yet.** The pose model takes about 0.3 s per frame at 720p and 1.2 s at 1080p (about 97% of the pipeline time), so the full system runs at roughly 1–3 fps. A car at 100 km/h travels 9–28 m between frames. On top of that, the system uses an RGB camera, while most deer crashes happen at dusk, dawn and night. A deployable version needs a thermal camera and a lighter pose model (or tracking across frames instead of pose on every frame).
+
+---
+
 ## 2. Problem and motivation
 
 - Illinois saw **16,213 deer crashes in 2019**: 604 injuries and 4 deaths. Deer crashes are about 4.9% of all crashes in Illinois (2018). Crash costs in Illinois rose from **$7.7B to $8.8B** (2016–2018).
@@ -70,6 +78,8 @@ Video frame ──► [DM: YOLOv5] ──deer found?──► crop/select frames
 Shrinking the video speeds up DLC but loses accuracy. Instead, **run DLC only on frames where YOLO found a deer**. Deer stay at full resolution, but fewer frames get analyzed.
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#01-ddm)
 
 | Term | Plain meaning |
 |---|---|

@@ -14,6 +14,14 @@
 
 ---
 
+## Practical use case
+**A fire department's drone team after an earthquake.** Four drones take off over a damaged neighborhood. Each one runs a VLM on board and marks grid cells: "collapsed facade", "smoke", "person on roof". Instead of streaming video over the overloaded cellular network, each drone sends only a few hundred bytes about the most uncertain and new cells. The incident commander sees one shared map that fills in quickly, can tap a region ("check the school first") as a hint, and the drones re-plan to go there. Critical sites are found about 28% faster than with a raw-video system.
+
+## Main drawback to raise yourself
+**The math assumes each observation is independent, which drones looking at the same scene violate.** Log-odds fusion simply adds evidence. If two drones see the same smoke from similar angles, their reports are correlated, and adding them makes the map overconfident (double counting). The VLM's calibration is learned offline and may not hold in a new disaster type. The evaluation is mostly replay simulation plus small field tests, not a real disaster.
+
+---
+
 ## 2. Problem
 - Detectors give object lists, not understanding. Occlusion, smoke and oblique views make scenes ambiguous.
 - VLM-enabled UAV systems usually rely on the **cloud**, but disaster networks are down or overloaded.
@@ -58,6 +66,8 @@ Human hint ─► b ← (1−ξ)b + ξ b_H   (soft prior = virtual measurement)
 5. **Human operator:** a region hint becomes a soft prior blend. It works like a virtual measurement with tunable confidence and pulls planning toward that region.
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#04-vmbes)
 
 | Term | Meaning |
 |---|---|

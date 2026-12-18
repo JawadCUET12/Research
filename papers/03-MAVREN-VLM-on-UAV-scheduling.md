@@ -16,6 +16,14 @@
 
 ---
 
+## Practical use case
+**Search-and-rescue drone that explains what it sees, with no internet.** After a hiker goes missing in a forest with no cell coverage, a quadcopter with a Jetson Orin NX flies the area. Instead of only boxing "person" or "backpack", the on-board VLM answers questions like "Are there signs of recent human activity?" and reports "abandoned tent and fresh footprints near the creek". MAVREN's quantization, lookup-table arithmetic and energy-aware scheduler let the 7–13B model run inside the drone's 40 W power budget and keep the battery alive longer, so the drone can search a larger area in one flight.
+
+## Main drawback to raise yourself
+**The reported numbers are hard to reproduce and partly inconsistent.** The paper states block size and bit budget differently in different places (32/64 vs 64/2048), and some latency and FPS figures look too good for a 13B model on a Jetson. The scheduler uses a weighted sum with fixed weights (0.33/0.33/0.34), so the "best" trade-off depends on hand-chosen weights, and branch-and-bound is exponential in the worst case. Be ready to say what you'd fix: one consistent configuration table, open code, and a sensitivity analysis on the weights.
+
+---
+
 ## 2. Problem
 - VLMs (LLaVA, VILA, BLIP, Qwen-VL) give **semantic reasoning**: captioning and VQA ("Is there a human?"). Plain detectors only give labels.
 - **Constraints on a UAV:** limited compute (Jetson Orin NX: 100 TOPS, 16 GB, about 40 W ceiling), battery, strict latency, and often **no network**, so cloud offloading or MEC isn't an option.
@@ -64,6 +72,8 @@ Camera frames ─► [1 Visual Encoder] CNN → pool → LSTM → single-head at
 - Stack: NanoLLM (TVM/MLC kernels), TensorRT, JetPack 6.2, Docker, NVMe.
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#03-mavren)
 
 | Term | Meaning |
 |---|---|

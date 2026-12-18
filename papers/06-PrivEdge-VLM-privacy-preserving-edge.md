@@ -16,6 +16,14 @@
 
 ---
 
+## Practical use case
+**City drone program that must comply with privacy law.** A city uses drones to check flooded streets and blocked roads. Frames contain faces, license plates and people's backyards, which falls under privacy regulations (GDPR in Europe, state laws in the US). With PrivEdge-VLM, the drone replaces each person with a token like "2 persons near flooded car" before anything leaves the aircraft. Easy questions are answered on board, harder ones go to the city's edge server as tokens, and nothing identifiable reaches the cloud. If an operator asks "who is that?", the guardrail refuses. Field models improve over time with federated learning without uploading raw images.
+
+## Main drawback to raise yourself
+**The formal privacy guarantee is weak.** Differential privacy is reported as ε ≈ 32 at δ = 1e-5. Values above roughly 8–10 give little formal protection, so the paper relies on empirical attack tests (membership inference, embedding inversion) to show low leakage. Also, privacy depends on the detector: a face the YOLO privacy detector misses (small, blurred, at night) is never masked, and residual PII is 5.8%, not zero. Secure aggregation is simulated, not run with real cryptography.
+
+---
+
 ## 2. Problem and threat model
 - **Assets that can leak:** visual PII (faces, bodies, plates), location context, social activity, **embeddings** (inversion), **federated updates** (membership inference), **VLM outputs** (answering "who is this?") and **logs**.
 - **Existing fixes fall short:**
@@ -79,6 +87,8 @@ Frame ─► (1) YOLOv12-S general detector (persons, vehicles, blockage, privat
 - **Federated settings:** Flower framework, 20 clients, 5 per round, 40 rounds. LoRA rank 8, alpha 16. AdamW 2e-4. **σ = 0.6 gives ε = 32.2 at δ = 1e-5** (RDP accountant, Poisson sampling q = 0.25).
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#06-privedge-vlm)
 
 | Term | Meaning |
 |---|---|

@@ -21,6 +21,14 @@
 
 ---
 
+## Practical use case
+**An enterprise's AI ops team running LLM agents that can change the network.** A company uses agents to triage alerts, read vendor advisories, and change firewall rules through a tool. An attacker plants instructions in a public security advisory. The triage agent reads it and passes a summary to the planner, which then asks the firewall tool to open a port. With AgentGuard in the Kubernetes service mesh, the advisory's suspicion travels with the summary, the inspected firewall channel catches it, the whole flow is revoked in about 40 ms, and a human reviews it. Normal tickets keep flowing with 9 ms of added latency.
+
+## Main drawback to raise yourself
+**Security still depends on the detectors, and the guarantees assume independent catches.** If an attacker crafts a payload that beats Prompt-Guard and Llama-Guard once, it likely beats them at every hop, so the "each inspection is an independent chance" assumption in the containment theorem breaks. Against the strongest adaptive attacker (L4) success rises from 6% to 19%. The taint floor only rises, so long benign workflows can accumulate false suspicion, and the system needs a full service mesh, so it does not protect agents that run inside one process.
+
+---
+
 ## 2. Problem and threat model
 - **Deployment = typed communication graph.**
   - Node types: **A** agent, **T** tool, **M** memory (vector store), **H** human, **X** external entry.
@@ -151,6 +159,8 @@ Complexity: mediation O(|inputs|) + one detector call; gain estimate O(N(|V|+|E|
 | Fast classifier only | 9.8 | 15 | +3 pts ASR for ⅓ the latency |
 
 ## 7. Keyword glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#08-agentguard)
 | Term | Meaning |
 |---|---|
 | Zero trust (NIST SP 800-207) | Never trust by location; verify every request/message |

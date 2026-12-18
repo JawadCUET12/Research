@@ -18,6 +18,14 @@
 
 ---
 
+## Practical use case
+**A low-cost camera alternative to fences on rural roads.** A county can't afford wildlife fences and overpasses on every road. It installs cameras at the top 10 crash locations, running the YOLOv5 deer detector on a small edge box. When a deer is in view, a roadside sign flashes or a message goes to connected cars. Because the detector runs at 30 FPS, the warning comes within a fraction of a second of the deer appearing.
+
+## Main drawback to raise yourself
+**Detection alone doesn't say whether the deer is a danger, and the data is small and daytime-heavy.** A deer grazing 30 m from the road and one stepping onto the lane trigger the same alert, which leads to false alarms and drivers learning to ignore the sign (the problem the chapter set out to solve). That motivated the movement model in DDM. The 99.3% mAP is on a small, same-source test split, so it is likely optimistic for new locations, night, rain or snow.
+
+---
+
 ## 2. Problem and motivation (numbers worth remembering)
 - US: about 227 million vehicles on a 4-million-mile road system; animal-vehicle collisions have risen since the 1970s.
 - Illinois 2019: **16,213 deer crashes**, 604 injuries, 4 deaths. Illinois ranks about 5th for animal-collision deaths. DVCs ≈ 4.6–4.9% of all Illinois crashes (2016–2018).
@@ -61,6 +69,8 @@
 - **Compare with DDM (2023):** mAP@0.5 there was 97.4–98.5% on a larger, harder 1,063-image set (many dark and multi-deer images). If asked why the later number is lower: "The DDM dataset was deliberately harder: 381 night images and 228 multi-deer images, so a slightly lower mAP on a tougher test set is expected. The numbers aren't directly comparable."
 
 ## 6. Keywords
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#09-2021-deer-vehicle-collision-chapter)
 | Term | Meaning |
 |---|---|
 | DVC / AVC | Deer-vehicle / animal-vehicle collision |

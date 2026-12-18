@@ -16,6 +16,14 @@
 
 ---
 
+## Practical use case
+**Content understanding for brands, platforms and mental-health monitoring.** A social platform or marketing team wants to know not just whether a post is positive, but *what the person wants*: travel and tranquility, romance, family, social contact. MMTF-DES reads the photo and caption together, so a beach photo captioned "finally some peace" is classified as *tranquility* rather than generic positive. This can drive ad targeting, recommendation ("show calm travel content"), or flagging posts with *vengeance* desire and anger for moderators to review.
+
+## Main drawback to raise yourself
+**Two full transformers for one prediction is expensive, and the gain over the best single model is small on desire.** Running ViLT and VAuLT (with BERTweet inside) roughly doubles inference cost and memory, but desire macro-F1 improves only from 81.45 (VAuLT alone) to 83.11. The models are also trained separately for each task (three models in total, not one multi-task model) on one English dataset (MSED), so it's unclear how well it transfers to other platforms or languages.
+
+---
+
 ## 2. Problem
 
 - **Multimodal human desire understanding** (MSED dataset, Jia et al., NAACL 2022). Each sample has an **image + title + caption**, with three labels:
@@ -49,6 +57,8 @@ IFV = V_pool ⊕ VA_pool  (concat = EARLY fusion, 1536-d)
 - **Training:** PyTorch with HuggingFace on Google Colab. Grid search on validation. **5 epochs, max length 40, dropout 0.5 (0.7 for desire), batch 4–8**. Keep the best validation-loss checkpoint and use a fixed seed.
 
 ## 5. Keywords glossary
+
+> Plain-English explanations of these terms, with why each matters in this paper: [TECHNICAL-TERMS.md](../TECHNICAL-TERMS.md#02-mmtf-des)
 
 | Term | Meaning |
 |---|---|
