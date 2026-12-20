@@ -36,6 +36,37 @@ Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animat
 
 ---
 
+---
+
+## ⏱️ One-hour study plan (verified against the arXiv PDF, 20 Dec 2026)
+
+| Time | Do this | Goal |
+|---|---|---|
+| 0–5 min | Read §1 Pitch above, then play the [animation](../animations/agentguard.html) once | Get the one-sentence story |
+| 5–15 min | Paper: Abstract + Introduction (motivating numbers 38/44/58/71%, 88% reach) | Why per-agent defenses fail |
+| 15–25 min | Paper: system model + threat model (T1–T4, typed graph A/T/M/H/X). Guide §2–3 | Know the problem P0 |
+| 25–40 min | Paper: label algebra Eqs. 8–13 and Algorithm 1. Guide §4.1. Work one Bayes update by hand (prior 0.30, flag → ~0.93) | The core mechanism |
+| 40–48 min | Paper: Theorems 1–4, statements only. Guide §4.4 | Why greedy is "good enough" |
+| 48–58 min | Paper: Table II, Table III, case study. Guide §6 | Be able to quote the numbers |
+| 58–60 min | Read §10 Cheat sheet out loud | Lock it in |
+
+**Must-know concepts (in order of priority):**
+1. **Prompt injection** (direct vs indirect) and **agent-to-agent contagion**: the threat.
+2. **Zero trust**: verify every message, not just the perimeter.
+3. **Information-flow labels**: provenance (∪), sensitivity (lattice join), capability (∩ = least privilege).
+4. **Taint + noisy-OR**: suspicion carries forward; 1 − Π(1 − τ_i).
+5. **Bayesian update with TPR α / FPR β**: a flag multiplies odds by α/β ≈ 31; a pass by ≈ 0.06. Two tracks: posterior τ̂ and floor τ̄ (never falls).
+6. **Independent cascade** model of spread, and damage Φ(X) = weighted sinks reached before the first catch.
+7. **Submodularity → greedy (1 − 1/e) ≈ 63%**; ½(1 − 1/e) with a cost budget (two-pass trick). CELF lazy greedy.
+8. **NP-hardness** via max coverage (why we settle for approximation).
+9. **Multiplicative weights / no-regret** for online re-placement under drift.
+10. **Service mesh** (Kubernetes, Istio, Envoy sidecar, Wasm filter, mTLS, xDS): how it is deployed and why it can't be bypassed.
+11. **Metrics**: ASR, Reach, FPR, Utility, added P99 latency, overhead.
+
+**Quick self-test:** (a) Why does Btw-Place matter as a baseline? (b) Why does detection-only keep ASR low but reach high (41%)? (c) What assumption of Theorem 3 does an adaptive attacker break? Answers are in §6 and §8.
+
+---
+
 ## 2. Problem and threat model
 - **Deployment = typed communication graph.**
   - Node types: **A** agent, **T** tool, **M** memory (vector store), **H** human, **X** external entry.
@@ -46,7 +77,8 @@ Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animat
   - **T3** tool compromise (a tool returns malicious output).
   - **T4** agent-to-agent contagion (one captured agent infects peers).
 - **Motivating measurements (undefended):** success by source: user 38%, document 44%, tool 58%, **peer 71%**. One injection reaches about **88%** of the graph. An entry-only (perimeter) guard still lets **75%** through. So the biggest risk is *inside* the system, which is why "zero trust" fits.
-- **Attacker limits:** can craft content, poison documents, compromise tools and agents, but **cannot read or forge labels** (they're Ed25519-signed by mediators) and cannot bypass the mesh.
+- **Attacker limits:** controls one or more entry points and may corrupt **up to two tools and one agent**. Its only lever is content. It **cannot break mTLS, read or forge labels** (they're Ed25519-signed by mediators) or bypass the mesh. In the strongest setting it knows the topology, the detector and the placement.
+- **Trusted base:** only the AgentGuard mediators/control plane and the mesh. No agent or tool is trusted.
 
 ## 3. Formulation
 - **Propagation model:** independent cascade. A malicious flow crosses edge e with probability p_e. If e is inspected (x_e = 1) the detector catches it with probability q_e, so the effective probability is **p_e(1 − q_e·x_e)**.
@@ -81,7 +113,7 @@ Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animat
 - Detector has TPR α and FPR β. Classifier: α = 0.94, β = 0.03. LLM judge: 0.97 / 0.04.
 - On a **flag**, prior odds × α/β ≈ **×31**. On a **pass**, odds × (1−α)/(1−β) ≈ **×0.06**.
 - Why two taints? τ̂ is the honest probability (can go down after clean checks). τ̄ is a **conservative floor** that only goes up along a flow, so a downstream mediator can act on suspicion raised many hops earlier. The paper says explicitly the floor is an *enforcement score*, not a calibrated probability.
-- **Lemma 1 (soundness):** provenance is complete, the floor is non-decreasing, and with θ ≤ ατ₀/(ατ₀ + β(1−τ₀)) a malicious message crossing an inspected edge is flagged with probability ≥ α.
+- **Lemma 1 (soundness):** provenance is complete, the floor is non-decreasing, and with θ ≤ ατ₀/(ατ₀ + β(1−τ₀)) a malicious message crossing an inspected edge is flagged with probability ≥ α (this needs the message's prior taint to be at least τ₀).
 
 ### 4.2 Placement (Algorithm 2: two-pass lazy greedy)
 - Sample N Monte-Carlo "live-arc" realizations (shared by both passes).
@@ -99,8 +131,8 @@ Full map: [PAPER-CONNECTIONS.md](../PAPER-CONNECTIONS.md) · animation: [`animat
 | Thm 1 Hardness | P0 is NP-hard even with zero latency and uniform cost | Reduction from budgeted maximum coverage: each inspected gadget edge "covers" the elements whose paths pass it |
 | Thm 2 Submodularity | R is monotone submodular; greedy ≥ (1−1/e)·OPT (cardinality), ≥ ½(1−1/e) (knapsack, better of two passes); partial enumeration gives full (1−1/e) | Same as outbreak detection (Leskovec et al.): adding a sensor helps less when you already have more |
 | Sampling | Hoeffding: N = O(W²(K log\|E\| + log 1/ρ)/ε²) samples gives R(X) ≥ c·OPT − 2ε | Monte-Carlo estimate is close enough |
-| Thm 3 Containment | Surviving inspected crossings D is ≤ geometric(η₀): E[D] ≤ (1−η₀)/η₀; quarantine within E[H] ≤ σ/η₀ hops; Φ ≤ (1−η₀)^κ Σw | Each inspection is an independent chance to catch, and one catch kills the whole flow |
-| Thm 4 No-regret | Online: Σ R_t(X_t) ≥ (1−1/e)·best fixed − O(k R_max √(T log\|E\|)) | Online greedy with one expert per slot (Streeter–Golovin) |
+| Thm 3 Containment | Surviving inspected crossings D is ≤ geometric(η₀): E[D] ≤ (1−η₀)/η₀, P[D ≥ d] ≤ (1−η₀)^d; if every σ hops has an inspected edge, quarantine within E[H] ≤ σ/η₀ hops; Φ ≤ (1−η₀)^κ Σw. Assumes revocation is immediate | Each inspection is an independent chance to catch, and one catch kills the whole flow |
+| Thm 4 No-regret | Online: Σ R_t(X_t) ≥ (1−1/e)·best fixed − O(k R_max √(T log\|E\|)); holds for a cardinality budget without the latency constraint | Online greedy with one expert per slot (Streeter–Golovin) |
 
 Complexity: mediation O(|inputs|) + one detector call; gain estimate O(N(|V|+|E|)); online round O(k|E|).
 
